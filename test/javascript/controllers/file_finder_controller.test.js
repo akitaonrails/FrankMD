@@ -179,6 +179,19 @@ describe("FileFinderController", () => {
       expect(controller.resultsTarget.innerHTML).toContain("docs/notes")
     })
 
+    it("shows the folder of notes whose names contain regex characters", () => {
+      controller.filteredResults = [
+        { name: "C++.md", path: "langs/C++.md" },
+        { name: "plan (old).md", path: "work/plan (old).md" },
+        { name: "[draft.md", path: "inbox/[draft.md" }
+      ]
+
+      expect(() => controller.renderResults()).not.toThrow()
+
+      const folders = Array.from(controller.resultsTarget.querySelectorAll("button .text-xs"), (el) => el.textContent)
+      expect(folders).toEqual(["langs", "work", "inbox"])
+    })
+
     it("does not allow a quoted path to inject attributes", () => {
       controller.filteredResults = [{ name: 'photo" onerror="alert(1).md', path: 'photo" onerror="alert(1).md' }]
       controller.renderResults()

@@ -74,7 +74,8 @@ export default class extends Controller {
         const isSelected = index === this.selectedIndex
         const name = file.name.replace(/\.md$/, "")
         const path = file.path.replace(/\.md$/, "")
-        const displayPath = path !== name ? path.replace(new RegExp(`${name}$`), "").replace(/\/$/, "") : ""
+        // Slice the name off rather than build a RegExp from it: "C++" or "[draft" is not a valid pattern
+        const displayPath = path.endsWith(name) ? path.slice(0, path.length - name.length).replace(/\/$/, "") : path
 
         return `
           <button
