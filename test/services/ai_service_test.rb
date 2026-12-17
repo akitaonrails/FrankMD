@@ -12,6 +12,7 @@ class AiServiceTest < ActiveSupport::TestCase
       GEMINI_API_KEY OLLAMA_API_BASE AI_PROVIDER AI_MODEL
       OPENAI_MODEL OPENROUTER_MODEL ANTHROPIC_MODEL GEMINI_MODEL OLLAMA_MODEL
       CHEAPERINFERENCE_API_KEY CHEAPERINFERENCE_MODEL
+      HOPSCOTCH_API_KEY HOPSCOTCH_MODEL
       IMAGE_GENERATION_MODEL
     ].each do |key|
       @original_env[key] = ENV[key]
@@ -66,8 +67,13 @@ class AiServiceTest < ActiveSupport::TestCase
     assert AiService.enabled?
   end
 
+  test "enabled? returns true when Hopscotch key is set" do
+    ENV["HOPSCOTCH_API_KEY"] = "hopscotch-test"
+    assert AiService.enabled?
+  end
+
   # Provider priority tests (auto mode)
-  # Priority: openai > anthropic > openrouter > cheaperinference > ollama > gemini
+  # Priority: openai > anthropic > openrouter > cheaperinference > hopscotch > ollama > gemini
   # Gemini is lowest because its key is primarily for image generation (Imagen)
   test "current_provider returns openai when multiple providers available" do
     ENV["OLLAMA_API_BASE"] = "http://localhost:11434"
@@ -145,6 +151,11 @@ class AiServiceTest < ActiveSupport::TestCase
   test "current_model returns cheaperinference default model" do
     ENV["CHEAPERINFERENCE_API_KEY"] = "ci_live_test"
     assert_equal "gpt-5.4-mini", AiService.current_model
+  end
+
+  test "current_model returns hopscotch default model" do
+    ENV["HOPSCOTCH_API_KEY"] = "hopscotch-test"
+    assert_equal "z-ai/glm-5.3", AiService.current_model
   end
 
   test "current_model returns openrouter default model" do
@@ -370,6 +381,32 @@ class AiServiceTest < ActiveSupport::TestCase
     assert_equal "gpt-5.4-mini", result[:model]
     assert_equal "ci_live_test", RubyLLM.config.openai_api_key
     assert_equal "https://api.cheaperinference.com/v1", RubyLLM.config.openai_api_base
+  ensure
+    RubyLLM.configure do |config|
+      config.openai_api_key = nil
+      config.openai_api_base = nil
+    end
+  end
+
+  test "fix_grammar sends hopscotch through the OpenAI provider with its API base" do
+    ENV["HOPSCOTCH_API_KEY"] = "hopscotch-test"
+
+    mock_response = stub(content: "Fixed by Hopscotch")
+    mock_chat = stub
+    mock_chat.stubs(:with_instructions).returns(mock_chat)
+    mock_chat.stubs(:ask).returns(mock_response)
+
+    RubyLLM.expects(:chat)
+      .with(model: "z-ai/glm-5.3", provider: :openai, protocol: :chat_completions, assume_model_exists: true)
+      .returns(mock_chat)
+
+    result = AiService.fix_grammar("Input text")
+
+    assert_equal "Fixed by Hopscotch", result[:corrected]
+    assert_equal "hopscotch", result[:provider]
+    assert_equal "z-ai/glm-5.3", result[:model]
+    assert_equal "hopscotch-test", RubyLLM.config.openai_api_key
+    assert_equal "https://api.hopscotchlabs.ai/v1", RubyLLM.config.openai_api_base
   ensure
     RubyLLM.configure do |config|
       config.openai_api_key = nil

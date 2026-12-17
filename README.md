@@ -151,7 +151,7 @@
 - **Grammar Check**: AI-powered grammar, spelling, and typo correction
 - Side-by-side diff view with original and corrected text
 - Editable corrections before accepting changes
-- Supports Ollama (local), OpenAI, Anthropic, Gemini, OpenRouter, and Cheaper Inference
+- Supports Ollama (local), OpenAI, Anthropic, Gemini, OpenRouter, Cheaper Inference, and Hopscotch
 
 <p align="center">
   <img src="https://new-uploads-akitaonrails.s3.us-east-2.amazonaws.com/frankmd/2026/02/screenshot-2026-02-01_14-22-28.jpg" alt="AI grammar checker" width="700">
@@ -374,6 +374,8 @@ google_cse_id = your-cse-id
 # openai_model = gpt-4o-mini
 # cheaperinference_api_key = ci_live_...
 # cheaperinference_model = gpt-5.4-mini
+# hopscotch_api_key = ...
+# hopscotch_model = z-ai/glm-5.3
 ```
 
 **Priority order:** File settings override environment variables. Environment variables override defaults.
@@ -423,7 +425,7 @@ contain credentials.
 | `google_api_key` | string | - | Google API key |
 | `google_cse_id` | string | - | Google Custom Search Engine ID |
 | `google_cse_endpoint` | string | - | Custom Search JSON endpoint; leave unset for Google's own (`https://www.googleapis.com/customsearch/v1`) |
-| `ai_provider` | string | auto | AI provider: auto, ollama, openrouter, anthropic, gemini, openai, cheaperinference |
+| `ai_provider` | string | auto | AI provider: auto, ollama, openrouter, anthropic, gemini, openai, cheaperinference, hopscotch |
 | `ai_model` | string | (per provider) | Override model for any provider |
 | `ollama_api_base` | string | - | Ollama API base URL (e.g., http://localhost:11434/v1) |
 | `ollama_model` | string | llama3.2:latest | Ollama model |
@@ -437,6 +439,8 @@ contain credentials.
 | `openai_model` | string | gpt-4o-mini | OpenAI model |
 | `cheaperinference_api_key` | string | - | Cheaper Inference API key |
 | `cheaperinference_model` | string | gpt-5.4-mini | Cheaper Inference model |
+| `hopscotch_api_key` | string | - | Hopscotch API key |
+| `hopscotch_model` | string | z-ai/glm-5.3 | Hopscotch model |
 
 ### Environment Variables
 
@@ -537,8 +541,9 @@ FrankMD has an AI grammar and spelling checker. Click the "AI" button in the edi
 2. **Anthropic** - Claude models
 3. **OpenRouter** - Multiple providers, pay-per-use
 4. **Cheaper Inference** - OpenAI-compatible gateway
-5. **Ollama** - Local, free, private
-6. **Google Gemini** - Gemini models (last for text; its key mainly covers image generation)
+5. **Hopscotch** - OpenAI-compatible LLM router
+6. **Ollama** - Local, free, private
+7. **Google Gemini** - Gemini models (last for text; its key mainly covers image generation)
 
 When multiple providers are configured, FrankMD uses the first available one in the priority order above. You can override this with `ai_provider = <provider>`.
 
@@ -621,9 +626,22 @@ cheaperinference_api_key = ci_live_...
 cheaperinference_model = gpt-5.4-mini
 ```
 
+#### Option 7: Hopscotch
+
+Hopscotch is an OpenAI-compatible LLM router.
+Model ids name the provider that serves them (`provider/model`, for example `z-ai/glm-5.3`):
+
+1. Get an API key from [platform.hopscotchlabs.ai/keys](https://platform.hopscotchlabs.ai/keys)
+2. Configure in `.fed`:
+
+```ini
+hopscotch_api_key = ...
+hopscotch_model = z-ai/glm-5.3
+```
+
 #### Provider Selection
 
-By default, FrankMD uses the first configured provider in priority order (OpenAI -> Anthropic -> OpenRouter -> Cheaper Inference -> Ollama -> Gemini). To force a specific provider:
+By default, FrankMD uses the first configured provider in priority order (OpenAI -> Anthropic -> OpenRouter -> Cheaper Inference -> Hopscotch -> Ollama -> Gemini). To force a specific provider:
 
 ```ini
 ai_provider = anthropic
@@ -664,6 +682,7 @@ This is useful for:
 | Gemini | gemini-2.0-flash |
 | OpenAI | gpt-4o-mini |
 | Cheaper Inference | gpt-5.4-mini |
+| Hopscotch | z-ai/glm-5.3 |
 
 **Usage:**
 - Click the "AI" button in the toolbar while editing a note

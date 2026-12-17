@@ -99,6 +99,17 @@ openai_model = gpt-4o-mini</pre>
 cheaperinference_model = gpt-5.4-mini</pre>
                 </div>
 
+                <!-- Hopscotch -->
+                <div class="bg-[var(--theme-bg-primary)] p-4 rounded border border-[var(--theme-border)]">
+                  <h4 class="font-semibold mb-2"><%= t('dialogs.ai_diff.hopscotch_title') %></h4>
+                  <p class="text-[var(--theme-text-muted)] text-xs mb-2"><%= t('dialogs.ai_diff.hopscotch_description') %></p>
+                  <ol class="list-decimal list-inside space-y-1 text-[var(--theme-text-muted)] text-xs">
+                    <li><%= t('dialogs.ai_diff.get_key_from') %> <a href="https://platform.hopscotchlabs.ai/keys" target="_blank" class="text-[var(--theme-accent)] hover:underline">platform.hopscotchlabs.ai</a></li>
+                  </ol>
+                  <pre class="mt-2 bg-[var(--theme-code-bg)] p-2 rounded text-xs overflow-x-auto">hopscotch_api_key = ...
+hopscotch_model = z-ai/glm-5.3</pre>
+                </div>
+
                 <!-- Provider Selection -->
                 <div class="bg-[var(--theme-bg-primary)] p-4 rounded border border-[var(--theme-border)]">
                   <h4 class="font-semibold mb-2"><%= t('dialogs.ai_diff.provider_selection') %></h4>

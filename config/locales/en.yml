@@ -642,6 +642,8 @@ en:
       openai_description: "Use GPT models:"
       cheaperinference_title: "Cheaper Inference"
       cheaperinference_description: "OpenAI-compatible gateway:"
+      hopscotch_title: "Hopscotch"
+      hopscotch_description: "OpenAI-compatible LLM router:"
       provider_selection: "Provider Selection"
       provider_override: "Override auto-detection:"
       get_key_from: "Get key from"

@@ -640,6 +640,8 @@ es:
       openai_description: "Usa modelos GPT:"
       cheaperinference_title: "Cheaper Inference"
       cheaperinference_description: "Pasarela compatible con OpenAI:"
+      hopscotch_title: "Hopscotch"
+      hopscotch_description: "Enrutador de LLM compatible con OpenAI:"
       provider_selection: "Selección de Proveedor"
       provider_override: "Anular detección automática:"
       get_key_from: "Obtener la clave de"

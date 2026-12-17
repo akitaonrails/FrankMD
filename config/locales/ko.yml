@@ -640,6 +640,8 @@ ko:
       openai_description: "GPT 모델 사용:"
       cheaperinference_title: "Cheaper Inference"
       cheaperinference_description: "OpenAI 호환 게이트웨이:"
+      hopscotch_title: "Hopscotch"
+      hopscotch_description: "OpenAI 호환 LLM 라우터:"
       provider_selection: "제공자 선택"
       provider_override: "자동 감지 재정의:"
       get_key_from: "키 가져오기:"

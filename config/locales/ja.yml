@@ -640,6 +640,8 @@ ja:
       openai_description: "GPTモデルを使用："
       cheaperinference_title: "Cheaper Inference"
       cheaperinference_description: "OpenAI互換ゲートウェイ："
+      hopscotch_title: "Hopscotch"
+      hopscotch_description: "OpenAI互換LLMルーター："
       provider_selection: "プロバイダー選択"
       provider_override: "自動検出を上書き："
       get_key_from: "キーの取得先："

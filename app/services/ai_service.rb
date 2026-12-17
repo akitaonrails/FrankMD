@@ -22,6 +22,7 @@ class AiService
   PROMPT
 
   CHEAPER_INFERENCE_API_BASE = "https://api.cheaperinference.com/v1"
+  HOPSCOTCH_API_BASE = "https://api.hopscotchlabs.ai/v1"
 
   # RubyLLM's configuration is process-global; guard it so concurrent requests
   # cannot mix one provider's API key with another provider's base URL.
@@ -62,8 +63,8 @@ class AiService
       # configure + chat so keys and base URLs always belong together.
       response = CLIENT_LOCK.synchronize do
         configure_client
-        chat = if provider == "cheaperinference"
-          # Cheaper Inference is OpenAI-compatible: use RubyLLM's OpenAI provider with its API base
+        chat = if %w[cheaperinference hopscotch].include?(provider)
+          # Cheaper Inference and Hopscotch are OpenAI-compatible: use RubyLLM's OpenAI provider with their API base
           RubyLLM.chat(model: model, provider: :openai, protocol: :chat_completions, assume_model_exists: true)
         else
           RubyLLM.chat(model: model, provider: provider.to_sym, assume_model_exists: provider == "ollama")
@@ -226,6 +227,9 @@ class AiService
         when "cheaperinference"
           config.openai_api_key = cfg.get_ai("cheaperinference_api_key")
           config.openai_api_base = CHEAPER_INFERENCE_API_BASE
+        when "hopscotch"
+          config.openai_api_key = cfg.get_ai("hopscotch_api_key")
+          config.openai_api_base = HOPSCOTCH_API_BASE
         end
       end
     end

@@ -53,6 +53,7 @@ class ConfigTest < ActiveSupport::TestCase
       GEMINI_API_KEY OLLAMA_API_BASE AI_PROVIDER AI_MODEL
       OPENAI_MODEL OPENROUTER_MODEL ANTHROPIC_MODEL GEMINI_MODEL OLLAMA_MODEL
       CHEAPERINFERENCE_API_KEY CHEAPERINFERENCE_MODEL
+      HOPSCOTCH_API_KEY HOPSCOTCH_MODEL
     ]
   end
 
@@ -677,6 +678,16 @@ class ConfigTest < ActiveSupport::TestCase
     assert_equal [ "cheaperinference" ], config.ai_providers_available
     assert_equal "cheaperinference", config.effective_ai_provider
     assert_equal "gpt-5.4-mini", config.effective_ai_model
+  end
+
+  test "ai_providers_available includes hopscotch when its key is set" do
+    ENV["HOPSCOTCH_API_KEY"] = "hopscotch-test"
+
+    config = Config.new(base_path: @test_dir)
+
+    assert_equal [ "hopscotch" ], config.ai_providers_available
+    assert_equal "hopscotch", config.effective_ai_provider
+    assert_equal "z-ai/glm-5.3", config.effective_ai_model
   end
 
   test "effective_ai_provider follows priority order" do

@@ -72,6 +72,8 @@ class Config
     "openai_model" => { default: "gpt-4o-mini", type: :string, env: "OPENAI_MODEL" },
     "cheaperinference_api_key" => { default: nil, type: :string, env: "CHEAPERINFERENCE_API_KEY" },
     "cheaperinference_model" => { default: "gpt-5.4-mini", type: :string, env: "CHEAPERINFERENCE_MODEL" },
+    "hopscotch_api_key" => { default: nil, type: :string, env: "HOPSCOTCH_API_KEY" },
+    "hopscotch_model" => { default: "z-ai/glm-5.3", type: :string, env: "HOPSCOTCH_MODEL" },
 
     # Hugo blog post settings
     "hugo_path_style" => { default: "dated", type: :string, env: "HUGO_PATH_STYLE" },
@@ -96,6 +98,7 @@ class Config
     anthropic_api_key
     gemini_api_key
     cheaperinference_api_key
+    hopscotch_api_key
   ].freeze
 
   # Keys that are UI settings (saved from frontend)
@@ -123,7 +126,7 @@ class Config
   # OpenAI first as most reliable, then cloud providers, then local
   # Gemini is last because its API key is primarily for image generation (Imagen)
   # This allows using Anthropic for text while Gemini handles images
-  AI_PROVIDER_PRIORITY = %w[openai anthropic openrouter cheaperinference ollama gemini].freeze
+  AI_PROVIDER_PRIORITY = %w[openai anthropic openrouter cheaperinference hopscotch ollama gemini].freeze
 
   # AI credential keys - if ANY of these are set in .fed, ignore ALL AI ENV vars
   # This allows users to override their global ENV config per-folder
@@ -135,6 +138,7 @@ class Config
     gemini_api_key
     openai_api_key
     cheaperinference_api_key
+    hopscotch_api_key
   ].freeze
 
   # Template sections for config file (used for upgrades)
@@ -263,7 +267,7 @@ class Config
       lines: [
         "",
         "# AI/LLM (for grammar checking)",
-        "# Provider priority when ai_provider = auto: openai > anthropic > openrouter > cheaperinference > ollama > gemini",
+        "# Provider priority when ai_provider = auto: openai > anthropic > openrouter > cheaperinference > hopscotch > ollama > gemini",
         "# Gemini is lowest priority for text (its key is mainly for image generation)",
         "",
         "# ai_provider = auto",
@@ -288,6 +292,10 @@ class Config
         "# Cheaper Inference (OpenAI-compatible gateway)",
         "# cheaperinference_api_key = ci_live_...",
         "# cheaperinference_model = gpt-5.4-mini",
+        "",
+        "# Hopscotch (OpenAI-compatible LLM router)",
+        "# hopscotch_api_key = ...",
+        "# hopscotch_model = z-ai/glm-5.3",
         "",
         "# Ollama (local, free) - for privacy, requires local setup",
         "# ollama_api_base = http://localhost:11434",
@@ -454,6 +462,7 @@ class Config
     available << "gemini" if get_ai("gemini_api_key").present?
     available << "openai" if get_ai("openai_api_key").present?
     available << "cheaperinference" if get_ai("cheaperinference_api_key").present?
+    available << "hopscotch" if get_ai("hopscotch_api_key").present?
     available
   end
 
