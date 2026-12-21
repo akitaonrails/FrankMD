@@ -2,6 +2,7 @@
 set -euo pipefail
 
 IMAGE="${IMAGE:-akitaonrails/frankmd:latest}"
+PLATFORMS="${PLATFORMS:-linux/amd64,linux/arm64}"
 SSH_HOST="${SSH_HOST:-akitaonrails@192.168.0.90}"
 REMOTE_DIR="${REMOTE_DIR:-/var/opt/docker/frank/md}"
 SSH_OPTS=(
@@ -10,11 +11,35 @@ SSH_OPTS=(
   -o UserKnownHostsFile=/tmp/codex_known_hosts
 )
 
-echo "==> Building $IMAGE..."
-docker build -t "$IMAGE" .
+builder_args=()
+if [ -n "${BUILDX_BUILDER:-}" ]; then
+  if ! docker buildx inspect "$BUILDX_BUILDER" >/dev/null 2>&1; then
+    docker buildx create --name "$BUILDX_BUILDER" --driver docker-container --bootstrap >/dev/null
+  fi
+  builder_args=(--builder "$BUILDX_BUILDER")
+else
+  active_driver="$(docker buildx inspect 2>/dev/null | awk '/^Driver:/ { print $2; exit }' || true)"
+  if [ "$active_driver" != "docker-container" ]; then
+    fallback_builder="frankmd-multiarch"
+    if ! docker buildx inspect "$fallback_builder" >/dev/null 2>&1; then
+      docker buildx create --name "$fallback_builder" --driver docker-container --bootstrap >/dev/null
+    fi
+    builder_args=(--builder "$fallback_builder")
+  fi
+fi
 
-echo "==> Pushing $IMAGE..."
-docker push "$IMAGE"
+echo "==> Building and pushing $IMAGE ($PLATFORMS)..."
+docker buildx build "${builder_args[@]}" --platform "$PLATFORMS" -t "$IMAGE" --push .
+
+echo "==> Verifying published manifest for $IMAGE..."
+manifest_output="$(docker buildx imagetools inspect "$IMAGE")"
+IFS=',' read -ra expected_platforms <<< "$PLATFORMS"
+for platform in "${expected_platforms[@]}"; do
+  if ! grep -Eq "^[[:space:]]*Platform:[[:space:]]+${platform}([[:space:]]|$)" <<< "$manifest_output"; then
+    echo "ERROR: Published manifest for $IMAGE is missing platform $platform" >&2
+    exit 1
+  fi
+done
 
 echo "==> Restarting FrankMD on $SSH_HOST..."
 ssh "${SSH_OPTS[@]}" "$SSH_HOST" "cd $REMOTE_DIR && docker compose pull && docker compose down && docker compose up -d"
