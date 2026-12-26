@@ -39,6 +39,7 @@ RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y \
       build-essential \
       git \
+      libssl-dev \
       libyaml-dev \
       pkg-config && \
     rm -rf /var/lib/apt/lists/*
